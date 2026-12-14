@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排版修复的第一步是「别动」 — NPLMSHJTR</title>
+<meta name="description" content="保护掩码要覆盖什么、为什么每条规则之后都得重算，以及逐字符对比为什么是一场视觉灾难。">
+<meta name="theme-color" content="#f8f6f1">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="head">
+  <div class="wrap head-inner">
+    <a class="sig" href="../"><b>NPLMSHJTR</b><span>index</span></a>
+    <nav class="nav">
+      <a href="../#works">作品</a>
+      <a href="../#notes">笔记</a>
+      <a href="https://github.com/NPLMSHJTR">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article">
+  <div class="wrap">
+    <a class="back" href="../#notes">← 返回索引</a>
+
+    <h1>排版修复的第一步是「别动」</h1>
+    <p class="dek">
+      自动改中文排版，难点不在「怎么改」，而在「哪些地方一个字都不能碰」。
+      以及：为什么每条规则跑完都得重新算一遍保护区。
+    </p>
+    <p class="byline">2026-12 · 对应项目 paiban · 约 9 分钟</p>
+
+    <div class="prose">
+      <h2><span class="n">01</span>一次典型的事故</h2>
+      <p>
+        给 Markdown 文档做中英文加空格，最容易想到的办法是一行 <code>sed</code>：
+      </p>
+      <pre><code>sed -E 's/([\x{4e00}-\x{9fa5}])([A-Za-z0-9])/\1 \2/g' doc.md</code></pre>
+      <p>
+        跑完看起来很美，直到你发现文档里的这行代码变成了：
+      </p>
+      <pre><code>const a = 1，b = 2;   // 原本是半角逗号
+// 注释里的中文 也被插入了空格</code></pre>
+      <p>
+        代码块里的半角逗号被换成了全角，语法直接挂掉。这不是极端情况——
+        技术文档里代码和正文的比例经常是一比一，一次全量替换就能把仓库弄坏。
+      </p>
+      <p>
+        所以这类工具真正的第一道工序，不是替换，而是<strong>划出禁区</strong>。
+      </p>
+
+      <h2><span class="n">02</span>禁区包括什么</h2>
+      <p>我最后划了六类，每一类都有对应的翻车场景：</p>
+      <ul>
+        <li><strong>围栏代码块</strong>（<code>```</code> 与 <code>~~~</code>）。要处理未闭合的残缺文件——解析失败时保护到文件末尾，比猜错安全。</li>
+        <li><strong>行内代码</strong> <code>`const a,b`</code>。它在句子里，但内容属于代码。</li>
+        <li><strong>裸链接</strong>。URL 里什么字符都可能有：逗号、问号、百分号编码。</li>
+        <li><strong>HTML / JSX 标签</strong>。属性值 <code>alt="图,片"</code> 里的逗号不能动。</li>
+        <li><strong>Markdown 链接的地址部分</strong> <code>](...)</code>。链接文字要检查，地址不能碰。</li>
+        <li><strong>YAML front matter</strong>。文件头的元数据被改坏，静态站点会直接构建失败。</li>
+      </ul>
+      <p>
+        实现上是一张与文本等长的位图：1 表示该字符受保护。规则只在 0 的区段里跑，
+        其余原样输出。这样「不改坏」就从一句承诺变成了结构性保证。
+      </p>
+
+      <h2><span class="n">03</span>掩码必须在每条规则之后重算</h2>
+      <p>
+        这是我写这个项目时真正踩到的坑，也是它最不直观的地方。
+      </p>
+      <p>
+        一开始我的流水线是：算一次掩码，然后让八条规则依次在「未受保护片段」上跑。
+        问题在于<strong>文本长度会变</strong>——补一个空格，后面所有字符的下标就整体右移一位。
+        第一条规则之后，掩码与实际文本已经错开了；跑到第五、第六条规则时，
+        某个代码块的开头可能刚好落在「未受保护」的区域里，于是被改掉。
+      </p>
+      <p>
+        报错很难看：不是崩溃，而是几行之后的代码被悄悄插了空格。这类 bug 在测试里很难一眼看出，
+        因为只有多规则连续修改、且长度变化跨过某个保护区边界时才会触发。
+      </p>
+      <p>
+        修法很朴素：<strong>每条规则开始前，基于当前文本重新计算掩码</strong>。
+        代价是八次 O(n) 扫描，换来的是「顺序无关的正确性」。这个代价在几百 KB 的文档上完全听不见。
+      </p>
+
+      <h2><span class="n">04</span>顺序即语义</h2>
+      <p>
+        规则不是一堆可以任意排列的函数。名字叫「规则表」，实际上是一个有方向的流水线：
+      </p>
+      <pre><code>省略号 → 破折号 → 重复标点 → 直引号 → 全角标点 → 标点空格 → 补空格</code></pre>
+      <p>
+        为什么不能反过来？看 <code>好!!</code>：如果先做「半角转全角」，
+        会得到 <code>好！!</code>（第一个感叹号前面是汉字，转了；第二个前面是感叹号，没转），
+        然后再去收敛重复标点，结果就卡在中间态。
+      </p>
+      <p>
+        正确的顺序是先把形状收敛成 <code>好!</code>，再整体转成全角 <code>好！</code>。
+        同理，<strong>引号必须在标点全角化之前处理</strong>：先有 <code>”</code>，
+        后面的 <code>”,</code> 才能被识别成「中文标点后的半角逗号」。
+      </p>
+
+      <h2><span class="n">05</span>幂等：因为没人只跑一次</h2>
+      <p>
+        这类工具最终都会被塞进 pre-commit。也就是说，它会对同一份文件反复运行。
+        如果 <code>fix()</code> 不是幂等的，第二次运行就会继续改动，提交记录里会出现莫名其妙的 diff。
+      </p>
+      <p>
+        保证方式不是「小心一点」，而是让每条替换都单向收敛：补过的空格不会再匹配补空格的正则，
+        换过的全角标点不再匹配半角正则，<code>……</code> 不会被再补一个省略号。
+        测试里有一条专门的用例：拿一段混合了代码块、链接、行内代码的「乱文」，
+        断言 <code>fix(fix(x)) === fix(x)</code>。
+      </p>
+
+      <h2><span class="n">06</span>差异视图：别用逐字符贪心</h2>
+      <p>
+        网页上要显示「改了什么」，很自然会写一个逐字符对比。我第一版是双指针加前瞻：
+        遇到不同就往前找最近的同步点。它在纯插入的场景下没问题，但遇到替换就很难看。
+      </p>
+      <p>
+        <code>...</code> 变成 <code>……</code> 是三个字符换成两个字符。逐字符对比会输出
+        「删一个、加一个、删一个、加一个、删一个」，渲染出来是<strong>六段红绿交替的马赛克</strong>。
+        信息没错，但人眼读不了。
+      </p>
+      <p>
+        改成按行切开、行内用最长公共子序列（LCS）之后，同一处改动会合并成「一整块删除 + 一整块新增」，
+        视觉上是干净的。行内 LCS 的代价是 O(n×m)，但排版修复几乎不改变行数、每行又都很短，
+        所以逐行做完全够快；超长行留一个贪心兜底。
+      </p>
+      <p>
+        还有一个产品层面的决定：<strong>删除默认不显示</strong>，
+        只把新增标绿。因为「修复后」这一栏是给人读的正文，不是给人解码的补丁；
+        想审计删了什么，再打开开关。
+      </p>
+
+      <h2><span class="n">07</span>切片会漏掉的缝</h2>
+      <p>
+        保护区把文本切成片段，规则只看得到片段内部。于是这条缝就漏了：
+      </p>
+      <pre><code>参考https://example.com/a,b?x=1     ← 中文紧贴链接，没有空格
+用`npm i`装依赖                      ← 中文紧贴行内代码</code></pre>
+      <p>
+        没有任何单条规则能补上，因为「中」和「h」分属两个片段。
+        解决办法是单独一遍边界扫描：只在<strong>未受保护的中文</strong>紧邻
+        <strong>受保护的链接或行内代码</strong>时插一个空格。方向反过来也要处理。
+      </p>
+      <p>
+        关键在于「只在中文旁边动手」——代码块里的中文本身是受保护的，
+        所以这一遍不会把代码里的字符牵连进去。
+      </p>
+
+      <h2><span class="n">08</span>几个刻意的「不做」</h2>
+      <ul>
+        <li><strong>不做避头尾</strong>。行首不能出现哪些标点、标点怎么挤压，属于渲染层，纯文本判断不了。</li>
+        <li><strong>不做词语校对</strong>。这是排版工具，不是语法检查器。</li>
+        <li><strong>直引号只转成对的</strong>。奇数个引号原样保留——宁可漏改，也不把半对引号改坏。</li>
+        <li><strong>只处理行内空格</strong>。正则里坚持用 <code>[\t ]</code> 而不是 <code>\s</code>，
+          否则会吃掉换行符，把两行并成一行。这是排版工具最不该犯的错。</li>
+      </ul>
+      <p>
+        最后这条还有一个副产品：因为规则天然是行内的，行号定位可以直接「逐行重跑一遍」得到，
+        不需要在替换过程中追踪偏移量。
+      </p>
+
+      <h2><span class="n">09</span>小结</h2>
+      <p>
+        自动排版工具的可靠性，几乎全部来自它<strong>拒绝做什么</strong>。
+        「能改」是功能，「不改坏」才是产品。
+      </p>
+
+      <div class="refs">
+        <h2>参考</h2>
+        <p>中华人民共和国国家质量监督检验检疫总局，中国国家标准化管理委员会。GB/T 15834—2011 标点符号用法。北京：中国标准出版社，2011。</p>
+        <p>Sparanoid。中文文案排版指北。GitHub，https://github.com/sparanoid/chinese-copywriting-guidelines。</p>
+        <p>实现与测试：<a href="https://github.com/NPLMSHJTR/paiban">paiban</a>，
+          <code>docs/SPEC.md</code> 与 <code>test/paiban.test.mjs</code>。</p>
+      </div>
+    </div>
+
+    <p class="end-note">
+      这篇笔记来自 <a href="https://nplmshjtr.github.io/paiban/">paiban</a> 的开发过程。
+      仓库的 README 就是用它自己检查的，当前 0 处问题——但这只说明它对自己的规则满意，
+      不代表规则本身没有争议（比如「中文与数字之间要不要空格」，就有人不认同）。
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>NPLMSHJTR · 2026 · MIT</span>
+    <span><a href="../">← 索引</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

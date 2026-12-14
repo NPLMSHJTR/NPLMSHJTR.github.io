@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPLMSHJTR — 作品索引</title>
+<meta name="description" content="三件零依赖的小工具：生成式视觉实验室、cron 表达式工具、中文排版体检。以及两篇讲实现坑的笔记。">
+<meta name="theme-color" content="#f8f6f1">
+<meta name="author" content="NPLMSHJTR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NPLMSHJTR — 作品索引">
+<meta property="og:description" content="把被误解的规则，做成能拨动的仪器。三件零依赖的小工具。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="head">
+  <div class="wrap head-inner">
+    <a class="sig" href="./">
+      <b>NPLMSHJTR</b><span>index</span>
+    </a>
+    <nav class="nav">
+      <a href="#works">作品</a>
+      <a href="#notes">笔记</a>
+      <a href="#about">关于</a>
+      <a href="https://github.com/NPLMSHJTR">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="mono">Index / 三件工具，两篇笔记</span>
+      <h1>把被误解的规则，<em>做成能拨动的仪器</em>。</h1>
+      <p class="lede">
+        这里没有「工具集」。下面每个仓库只解决一件事：某条规则很难用文字讲清，
+        就让它能被看见、被拨动、被复现。全部零依赖，全部可离线，全部 MIT。
+      </p>
+      <div class="meta-row">
+        <span><b>03</b> 个仓库</span>
+        <span><b>0</b> 运行时依赖</span>
+        <span><b>57</b> 条测试</span>
+        <span>无统计 · 无 cookie</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="works">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>作品</h2>
+        <span class="mono">Three repositories</span>
+      </div>
+
+      <article class="work">
+        <div class="num">01</div>
+        <div>
+          <p class="kicker">Generative visual lab</p>
+          <h3>aether-lab</h3>
+          <p>
+            六套算法共用一块画布：元胞自动机、L-System、反应扩散、流场、复平面分形、奇异吸引子。
+            <strong>页面上的每一张图都由 Canvas 2D 当场算出</strong>，仓库里没有任何图片文件。
+          </p>
+          <div class="tags">
+            <span>Canvas 2D</span><span>6 套系统</span><span>纯前端</span>
+          </div>
+          <div class="links">
+            <a href="https://nplmshjtr.github.io/aether-lab/">打开实验室 <span class="arrow">→</span></a>
+            <a href="https://github.com/NPLMSHJTR/aether-lab">源码</a>
+          </div>
+        </div>
+        <figure class="frame">
+          <img src="assets/works/aether-lab.png" alt="AETHER LAB 首页：暗色界面上的流场生成画面" width="620" height="388">
+        </figure>
+      </article>
+
+      <article class="work">
+        <div class="num">02</div>
+        <div>
+          <p class="kicker">Cron toolkit</p>
+          <h3>cronlens</h3>
+          <p>
+            把 cron 表达式读成人话：中英双语解释、按时区推算接下来 N 次、导出成 systemd、
+            GitHub Actions 与 Kubernetes。<strong>日与星期是「或」、<code>*/2</code> 会让它变成「且」</strong>
+            ——这些容易写错的语义都固定在了测试里。
+          </p>
+          <div class="tags">
+            <span>库 + CLI</span><span>28 条测试</span><span>时区</span>
+          </div>
+          <div class="links">
+            <a href="https://nplmshjtr.github.io/cronlens/">打开工作台 <span class="arrow">→</span></a>
+            <a href="https://github.com/NPLMSHJTR/cronlens">源码</a>
+          </div>
+        </div>
+        <figure class="frame">
+          <img src="assets/works/cronlens.png" alt="cronlens 工作台：高亮的 cron 表达式与中文解释" width="620" height="388" loading="lazy">
+        </figure>
+      </article>
+
+      <article class="work">
+        <div class="num">03</div>
+        <div>
+          <p class="kicker">Chinese typography</p>
+          <h3>paiban</h3>
+          <p>
+            中文排版体检：中英混排、半角标点、省略号、破折号，查出问题并一键修好，每条都带依据与行号。
+            <strong>代码块、行内代码、链接和 HTML 标签一个字符都不改</strong>——这是同类工具最容易翻车的地方。
+          </p>
+          <div class="tags">
+            <span>库 + CLI</span><span>29 条测试</span><span>README 自检通过</span>
+          </div>
+          <div class="links">
+            <a href="https://nplmshjtr.github.io/paiban/">打开工作台 <span class="arrow">→</span></a>
+            <a href="https://github.com/NPLMSHJTR/paiban">源码</a>
+          </div>
+        </div>
+        <figure class="frame">
+          <img src="assets/works/paiban.png" alt="paiban 工作台：朱红标题与体检结果" width="620" height="388" loading="lazy">
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="notes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>笔记</h2>
+        <span class="mono">Implementation notes</span>
+      </div>
+
+      <ol class="notes">
+        <li>
+          <a href="notes/cron-or-and.html">
+            <span class="num">01</span>
+            <div>
+              <h3>cron 里，日和星期是「或」</h3>
+              <p>一条被多数教程写反的规则，和它带来的三个反直觉推论——包括为什么 <code>*/2</code> 会让「或」变成「且」。</p>
+            </div>
+            <span class="when">2026-12</span>
+          </a>
+        </li>
+        <li>
+          <a href="notes/protect-first.html">
+            <span class="num">02</span>
+            <div>
+              <h3>排版修复的第一步是「别动」</h3>
+              <p>保护掩码要覆盖什么、为什么每条规则之后都得重算，以及逐字符对比为什么是一场视觉灾难。</p>
+            </div>
+            <span class="when">2026-12</span>
+          </a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section about" id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>关于</h2>
+        <span class="mono">About</span>
+      </div>
+      <div class="about-grid">
+        <div>
+          <p>
+            三个仓库的共同点：都从一条<strong>容易被误述的规则</strong>出发。
+            cron 的日与星期到底怎么组合，中文排版里标点该占多少宽度，一维元胞自动机凭什么能生成随机序列——
+            这些都能用一句话讲个大概，但只有把它跑起来、拖一下参数，才会真的记住。
+          </p>
+          <p>
+            技术上刻意保持同一套约束：零依赖、纯静态、可离线运行；随机性锁进种子，结论锁进测试。
+            <strong>能用一句话说清的，就不写成一篇文章；能用一个滑杆演示的，就不写成一句话。</strong>
+          </p>
+          <p>
+            代码都用原生 JavaScript（ESM）写成，不经过打包器。所以克隆下来直接就能读，
+            也可以双击打开——虽然这两个网页工具因为模块加载需要起一个本地服务器。
+          </p>
+        </div>
+
+        <dl class="facts">
+          <div><dt>语言</dt><dd>原生 JavaScript（ESM）、CSS</dd></div>
+          <div><dt>依赖</dt><dd>0（不含测试框架，测试用 node:test）</dd></div>
+          <div><dt>测试</dt><dd>57 条，全部可离线运行</dd></div>
+          <div><dt>托管</dt><dd>GitHub Pages，纯静态</dd></div>
+          <div><dt>许可</dt><dd>MIT</dd></div>
+          <div><dt>本站</dt><dd>无 JavaScript、无字体请求、无统计</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>NPLMSHJTR · 2026 · MIT</span>
+    <span>这个页面不加载 JavaScript、字体或统计脚本。</span>
+  </div>
+</footer>
+
+</body>
+</html>

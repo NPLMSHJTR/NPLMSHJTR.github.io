@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cron 里，日和星期是「或」 — NPLMSHJTR</title>
+<meta name="description" content="一条被多数教程写反的规则，和它带来的三个反直觉推论，包括为什么 */2 会让「或」变成「且」。">
+<meta name="theme-color" content="#f8f6f1">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="head">
+  <div class="wrap head-inner">
+    <a class="sig" href="../"><b>NPLMSHJTR</b><span>index</span></a>
+    <nav class="nav">
+      <a href="../#works">作品</a>
+      <a href="../#notes">笔记</a>
+      <a href="https://github.com/NPLMSHJTR">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article">
+  <div class="wrap">
+    <a class="back" href="../#notes">← 返回索引</a>
+
+    <h1>cron 里，日和星期是「或」</h1>
+    <p class="dek">
+      一条被多数教程写反的规则，和它带来的三个反直觉推论——包括为什么 <code>*/2</code>
+      会让「或」变成「且」。
+    </p>
+    <p class="byline">2026-12 · 对应项目 cronlens · 约 8 分钟</p>
+
+    <div class="prose">
+      <h2><span class="n">01</span>先看一个具体的困惑</h2>
+      <p>
+        表达式 <code>0 0 13 * 5</code> 是什么意思？多数人会读成「每月 13 号，而且那天是周五」。
+        按这个理解，它一年大约触发两次，是个很冷门的计划。
+      </p>
+      <p>
+        实际跑起来，它每月至少触发四五次。正确的读法是：<strong>每月 13 号，或者每个周五</strong>。
+        两个条件是「或」，不是「且」。
+      </p>
+      <p>
+        这条规则在 <code>man 5 crontab</code> 里写得挺清楚：如果日和星期两个字段都被限制了
+        （也就是都不是 <code>*</code>），命令会在<strong>任一</strong>字段匹配时执行。但它在中文教程里
+        经常被简化成「同时指定时取交集」，于是就成了一个反复被踩的坑。
+      </p>
+
+      <h2><span class="n">02</span>真正的判据是「有没有以 * 开头」</h2>
+      <p>
+        Vixie cron 的实现里没有「两个字段都被限制」这种说法，它用一个更原始的标志位来判断：
+        解析每个字段时，<strong>只要这个字段以 <code>*</code> 开头，就给它打上 star 标志</strong>。
+        到了匹配阶段，逻辑是这样的伪代码：
+      </p>
+      <pre><code>if (day_star || dow_star)
+    match = day_match &amp;&amp; dow_match;   // 且
+else
+    match = day_match || dow_match;   // 或</code></pre>
+      <p>
+        也就是说：<strong>只要有一个字段以 <code>*</code> 开头，就变成「且」；两个都不是，才是「或」。</strong>
+        这个标志位是从「字段的第一个字符是不是星号」直接得来的，跟字段实际覆盖了哪些值毫无关系。
+        所有反直觉的地方，都是这一句话的推论。
+      </p>
+
+      <h2><span class="n">03</span>三个推论</h2>
+
+      <p><strong>推论一：<code>*/2</code> 也算以 <code>*</code> 开头。</strong></p>
+      <p>
+        所以 <code>0 0 */2 * 1</code> 不是「隔天，或者周一」，而是「隔天<strong>并且</strong>是周一」。
+        很多人把 <code>*/2</code> 当成「步长语法」，下意识觉得它跟 <code>*</code> 不是一回事；
+        但在 cron 的解析器眼里，它就是星号加了个步长，标志位照打不误。
+      </p>
+
+      <p><strong>推论二：写成 <code>1-31</code> 不算星号，语义会翻转。</strong></p>
+      <p>
+        这一条最容易被忽略，因为它看起来「等价」。比较下面两个表达式：
+      </p>
+      <pre><code>0 0 *   * 1     # 每周一 00:00（每周一次）
+0 0 1-31 * 1    # 每天 00:00（每天一次）</code></pre>
+      <p>
+        第一个的日字段是 <code>*</code>，带 star 标志，走「且」：日和星期都要满足，结果是每周一。
+        第二个把日字段显式写成 <code>1-31</code>，覆盖范围和 <code>*</code> 一模一样，但<strong>没有 star 标志</strong>，
+        于是走「或」：日字段永远匹配，整个表达式退化成每天执行。
+      </p>
+      <p>
+        两个写法覆盖的日期集合相同，触发频率却差七倍。这就是为什么「反正 <code>1-31</code> 等于 <code>*</code>」是个危险的直觉。
+      </p>
+
+      <p><strong>推论三：这条规则只管日和星期。</strong></p>
+      <p>
+        分钟、小时、月份字段之间没有这种「或」的语义，它们永远是「且」。
+        之所以特殊对待日与星期，是历史原因：早期的调度需求里，「每月某日」和「每周某天」是两类互斥的意图，
+        而被塞进了同一个五字段语法里。
+      </p>
+
+      <h2><span class="n">04</span>怎么自己验证</h2>
+      <p>
+        不要靠背。拿一个能推算的解析器跑一下最快——比如用 cronlens 的命令行，
+        把两份「等价」的表达式各算五次：
+      </p>
+      <pre><code>$ cronlens "0 0 1-31 * 1" --next 5 --zone UTC
+   1. 2026-12-15 周二 00:00
+   2. 2026-12-16 周三 00:00
+   3. 2026-12-17 周四 00:00
+   ...
+
+$ cronlens "0 0 * * 1" --next 5 --zone UTC
+   1. 2026-12-21 周一 00:00
+   2. 2026-12-28 周一 00:00
+   ...</code></pre>
+      <p>
+        差别一眼就能看出来。我写 cronlens 时把这几条都固化成了测试：断言 <code>0 0 */2 * 1</code>
+        的每个结果同时满足「奇数日」和「周一」，断言 <code>0 0 13 * 5</code> 的下一次是周五而不是等 13 号。
+      </p>
+
+      <h2><span class="n">05</span>顺带一个礼物：systemd 可以无损表达「或」</h2>
+      <p>
+        把 cron 翻译成 systemd 的 <code>OnCalendar</code> 时，日与星期的「或」通常被认为无法表达，
+        于是很多转换工具直接丢掉一半条件——这比不转换更糟。
+      </p>
+      <p>
+        其实可以：<strong>systemd 允许写多行 <code>OnCalendar=</code>，多行之间取并集</strong>，
+        而并集恰好就是「或」。所以 <code>0 0 13 * 5</code> 的忠实翻译是两行：
+      </p>
+      <pre><code>OnCalendar=*-*-13 00:00:00
+OnCalendar=Fri *-*-* 00:00:00</code></pre>
+      <p>
+        反过来，当两个字段是「且」的关系时（比如 <code>0 0 */2 * 1</code>），
+        <code>OnCalendar</code> 确实表达不了，那就应该明确告诉使用者「这里丢了东西」，
+        而不是给出一份看起来没问题的错误配置。
+      </p>
+
+      <h2><span class="n">06</span>小结</h2>
+      <p>
+        记住一句话就够了：<strong>看字段是不是以 <code>*</code> 开头，而不是看它覆盖了什么。</strong>
+        星号是标志位，不是「全部」的同义词——这两件事在 cron 里被混在了一起，而所有的坑都从这里长出来。
+      </p>
+
+      <div class="refs">
+        <h2>参考</h2>
+        <p>Vixie, Paul, et al. <em>crontab(5)</em>, Vixie Cron manual. Linux man-pages.</p>
+        <p>Cronie 项目源码 <code>cron.c</code> 中的 day-of-month / day-of-week 匹配条件。</p>
+        <p>本项目对该语义的实现与测试：<a href="https://github.com/NPLMSHJTR/cronlens">cronlens</a>，
+          <code>docs/SPEC.md</code> 与 <code>test/cronlens.test.mjs</code>。</p>
+      </div>
+    </div>
+
+    <p class="end-note">
+      这篇笔记来自 <a href="https://nplmshjtr.github.io/cronlens/">cronlens</a> 的开发过程。
+      如果你在自己的机器上验证出不一样的结果，多半是 cron 实现不同（BusyBox 的 crond 在这点上并非完全一致），
+      欢迎带着 <code>crond -V</code> 的版本号来讨论。
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>NPLMSHJTR · 2026 · MIT</span>
+    <span><a href="../">← 索引</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
