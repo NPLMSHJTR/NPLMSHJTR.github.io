@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NPLMSHJTR — 作品索引</title>
-<meta name="description" content="三件零依赖的小工具：生成式视觉实验室、cron 表达式工具、中文排版体检。以及两篇讲实现坑的笔记。">
+<meta name="description" content="开源作品索引：计算机视觉测量、零依赖 Rust/WASM 系统工具、隐私优先 Web 工作台、物理计算实验室与实现笔记。无 JavaScript、无外部请求。">
 <meta name="theme-color" content="#f8f6f1">
 <meta name="author" content="NPLMSHJTR">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NPLMSHJTR — 作品索引">
-<meta property="og:description" content="把被误解的规则，做成能拨动的仪器。三件零依赖的小工具。">
+<meta property="og:description" content="把被误解的规则，做成能拨动的仪器。零依赖工具、Rust/WASM 系统与 AI 视觉实验。">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -21,7 +21,9 @@
       <b>NPLMSHJTR</b><span>index</span>
     </a>
     <nav class="nav">
-      <a href="#works">作品</a>
+      <a href="#flagship">旗舰作品</a>
+      <a href="#instruments">仪器</a>
+      <a href="#systems">Rust &amp; 物理</a>
       <a href="#notes">笔记</a>
       <a href="#about">关于</a>
       <a href="https://github.com/NPLMSHJTR">GitHub</a>
@@ -32,26 +34,82 @@
 <main>
   <section class="hero">
     <div class="wrap">
-      <span class="mono">Index / 三件工具，两篇笔记</span>
+      <span class="mono">Index / 开源作品目录与实现笔记</span>
       <h1>把被误解的规则，<em>做成能拨动的仪器</em>。</h1>
       <p class="lede">
-        这里没有「工具集」。下面每个仓库只解决一件事：某条规则很难用文字讲清，
-        就让它能被看见、被拨动、被复现。全部零依赖，全部可离线，全部 MIT。
+        这里收录我长期打磨的开源项目：从零依赖可离线网页工具、纯 Rust 编译到 WebAssembly 的底层系统，
+        到坚持几何可验证与统计严谨的计算机视觉测量引擎。结论锁进测试，边界诚实公开。
       </p>
       <div class="meta-row">
-        <span><b>03</b> 个仓库</span>
-        <span><b>0</b> 运行时依赖</span>
-        <span><b>57</b> 条测试</span>
-        <span>无统计 · 无 cookie</span>
+        <span><b>50+</b> 开源仓库</span>
+        <span><b>WASM / Python / TS</b> 多栈实测</span>
+        <span><b>离线优先</b> · MIT</span>
+        <span>本站无 JS · 无统计 · 无外链</span>
       </div>
     </div>
   </section>
 
-  <section class="section" id="works">
+  <section class="section" id="flagship">
     <div class="wrap">
       <div class="section-head">
-        <h2>作品</h2>
-        <span class="mono">Three repositories</span>
+        <h2>近期主力项目</h2>
+        <span class="mono">AI Vision &amp; Web Workbenches</span>
+      </div>
+
+      <div class="catalog-grid">
+        <article class="card">
+          <div class="card-top">
+            <h4>HeightVision-AI</h4>
+            <span class="badge-exp">实验中 · v0.2.1</span>
+          </div>
+          <p>
+            专业级 AI 视觉人体身高测量核心引擎：WBF 检测融合 + 两级 SAM 2 分割 + SmartPoseRouter 姿态路由 +
+            <code>solvePnP</code>/Criminisi 相机几何校验与独立 <code>val</code> 保形区间校准，严禁伪标定。
+          </p>
+          <div class="card-links">
+            <a href="https://github.com/NPLMSHJTR/HeightVision-AI">仓库与审计报告</a>
+            <a href="https://github.com/NPLMSHJTR/HeightVision-AI/releases/tag/v0.2.1-experimental">实验版 Tag</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <h4>Handwrite-studio</h4>
+            <span class="badge-pill">Web 工作台</span>
+          </div>
+          <p>
+            现代手写字体创作与排版平台：内置多风格手写字库、个人笔迹扫描分析、智能纸张背景编辑、
+            PDF/图像与可安装字体导出，支持本地离线协作与移动端触控。
+          </p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/Handwrite-studio/">打开工作台 →</a>
+            <a href="https://github.com/NPLMSHJTR/Handwrite-studio">源码</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <h4>ClearStart-iOS</h4>
+            <span class="badge-pill">隐私 · iOS</span>
+          </div>
+          <p>
+            净启 ClearStart：面向 iOS 的源头阻断式去开屏与跳转广告配置工作台，一键编译加密 DNS 描述文件、
+            Surge/Loon/QX/Shadowrocket/Egern/Stash 与 Safari 规则，纯前端零后端。
+          </p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/ClearStart-iOS/">打开工作台 →</a>
+            <a href="https://github.com/NPLMSHJTR/ClearStart-iOS">源码</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="instruments">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>零依赖可拨动仪器</h2>
+        <span class="mono">Zero-dependency web instruments</span>
       </div>
 
       <article class="work">
@@ -123,6 +181,116 @@
     </div>
   </section>
 
+  <section class="section" id="systems">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Rust / WASM、物理计算与工程工具链</h2>
+        <span class="mono">Systems, Physics &amp; Security</span>
+      </div>
+
+      <div class="subhead">
+        <h3>零依赖纯 Rust + WebAssembly 系统</h3>
+        <span class="mono">6 repositories · Browser WASM + Native CLI</span>
+      </div>
+      <div class="catalog-grid">
+        <article class="card">
+          <div class="card-top"><h4>secret-sieve</h4><span class="badge-pill">Security</span></div>
+          <p>纯 Rust 单文件密钥扫描器：24+ 检测器、Shannon 熵、JWT 校验、安全脱敏与 SARIF 2.1.0，支持 100% 离线 WASM 体检。</p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/secret-sieve/">在线 WASM →</a>
+            <a href="https://github.com/NPLMSHJTR/secret-sieve">源码</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h4>codepulse-rs</h4><span class="badge-pill">Analysis</span></div>
+          <p>46 种语言状态机代码统计与 McCabe 圈复杂度热点雷达、技术债扫描与离线 WASM 文件夹审计。</p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/codepulse-rs/">在线 WASM →</a>
+            <a href="https://github.com/NPLMSHJTR/codepulse-rs">源码</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h4>rv32-forge</h4><span class="badge-pill">RISC-V</span></div>
+          <p>从零实现的 RV32IM CPU 核、两遍汇编/反汇编器与 64×64 MMIO GPU/UART SoC，实时运行于浏览器。</p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/rv32-forge/">在线 WASM →</a>
+            <a href="https://github.com/NPLMSHJTR/rv32-forge">源码</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h4>event-horizon-rs</h4><span class="badge-pill">Relativity</span></div>
+          <p>史瓦西黑洞相对论光线追踪器：RK4 零测地线积分、多普勒聚束、光子环与纯 Rust PNG 编码器。</p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/event-horizon-rs/">在线 WASM →</a>
+            <a href="https://github.com/NPLMSHJTR/event-horizon-rs">源码</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h4>navier-vortex-rs</h4><span class="badge-pill">CFD</span></div>
+          <p>2D 不可压缩 Navier-Stokes 风洞：卡门涡街、NACA 2415 翼型升力/失速、涡量约束与 SOR 压力投影。</p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/navier-vortex-rs/">在线 WASM →</a>
+            <a href="https://github.com/NPLMSHJTR/navier-vortex-rs">源码</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h4>sat-forge-rs</h4><span class="badge-pill">Solver</span></div>
+          <p>纯 Rust CDCL SAT 求解器：2-Watched Literals、1-UIP 子句学习、EVSIDS、相位保存与 Luby 重启。</p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/sat-forge-rs/">在线 WASM →</a>
+            <a href="https://github.com/NPLMSHJTR/sat-forge-rs">源码</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="subhead">
+        <h3>物理计算实验室 &amp; AI/Agent 安全工程工具</h3>
+        <span class="mono">Verified proofs &amp; CLI tools</span>
+      </div>
+      <div class="catalog-grid">
+        <article class="card">
+          <div class="card-top"><h4>物理与光学仿真</h4><span class="badge-pill">JS ↔ Python 验算</span></div>
+          <p>
+            <a href="https://nplmshjtr.github.io/prism-forge/"><b>prism-forge</b></a>（31 波长光谱光学 &amp; HDR 焦散）、
+            <a href="https://nplmshjtr.github.io/cymatics-lab/"><b>cymatics-lab</b></a>（克拉尼沙画 &amp; FDTD 声波）、
+            <a href="https://nplmshjtr.github.io/orbit-choreo/"><b>orbit-choreo</b></a>（辛积分三体编舞）、
+            <a href="https://nplmshjtr.github.io/morpho-bloom/"><b>morpho-bloom</b></a>（Gray-Scott 反应扩散）。
+          </p>
+          <div class="card-links">
+            <a href="https://github.com/NPLMSHJTR/renderlab">renderlab 路径追踪</a>
+            <a href="https://github.com/NPLMSHJTR?tab=repositories">全部实验室 →</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h4>Agent &amp; 合规工具链</h4><span class="badge-pill">Python CLI</span></div>
+          <p>
+            <a href="https://github.com/NPLMSHJTR/ai-sbom-gate"><b>ai-sbom-gate</b></a>（CycloneDX 1.6 ML-BOM 与许可证合规）、
+            <a href="https://github.com/NPLMSHJTR/mcp-guard"><b>mcp-guard</b></a>（MCP 服务器安全扫描与混沌测试）、
+            <a href="https://github.com/NPLMSHJTR/skilllock"><b>skilllock</b></a> /
+            <a href="https://github.com/NPLMSHJTR/skillport"><b>skillport</b></a> /
+            <a href="https://github.com/NPLMSHJTR/skillvet"><b>skillvet</b></a>。
+          </p>
+          <div class="card-links">
+            <a href="https://github.com/NPLMSHJTR/agentsmd">agentsmd</a>
+            <a href="https://github.com/NPLMSHJTR/envlens">envlens</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h4>桌面与媒体效率工具</h4><span class="badge-pill">Desktop &amp; CLI</span></div>
+          <p>
+            <a href="https://nplmshjtr.github.io/yingxia-windows/"><b>yingxia-windows</b></a>（抖音最高画质无水印桌面端与网页版）、
+            <a href="https://github.com/NPLMSHJTR/bili-pull"><b>bili-pull</b></a>（B 站 DASH 分块并发与零依赖 protobuf 弹幕）、
+            <a href="https://github.com/NPLMSHJTR/screen-qr-scanner"><b>screen-qr-scanner</b></a>。
+          </p>
+          <div class="card-links">
+            <a href="https://nplmshjtr.github.io/nonogram-lab/">nonogram-lab</a>
+            <a href="https://github.com/NPLMSHJTR/data-analysis-case-study">数据分析案例</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="notes">
     <div class="wrap">
       <div class="section-head">
@@ -164,26 +332,22 @@
       <div class="about-grid">
         <div>
           <p>
-            三个仓库的共同点：都从一条<strong>容易被误述的规则</strong>出发。
-            cron 的日与星期到底怎么组合，中文排版里标点该占多少宽度，一维元胞自动机凭什么能生成随机序列——
-            这些都能用一句话讲个大概，但只有把它跑起来、拖一下参数，才会真的记住。
+            这些仓库的共同出发点：<strong>不满足于黑盒演示，而是把核心规则、物理方程或协议语义做成可验证、可复现、能直接上手拨动的工具</strong>。
           </p>
           <p>
-            技术上刻意保持同一套约束：零依赖、纯静态、可离线运行；随机性锁进种子，结论锁进测试。
-            <strong>能用一句话说清的，就不写成一篇文章；能用一个滑杆演示的，就不写成一句话。</strong>
+            无论是用 Python 独立复核 Java/TypeScript/Rust 的算法输出，还是在单视图视觉测量里坚持区分标定误差与模型置信度，
+            <strong>结论锁进测试，失败与边界如实公开</strong>。
           </p>
           <p>
-            代码都用原生 JavaScript（ESM）写成，不经过打包器。所以克隆下来直接就能读，
-            也可以双击打开——虽然这两个网页工具因为模块加载需要起一个本地服务器。
+            本站刻意保持极简约束：零 JavaScript、零外部字体、零统计脚本，纯静态 HTML + CSS 即可在离线环境秒开。
           </p>
         </div>
 
         <dl class="facts">
-          <div><dt>语言</dt><dd>原生 JavaScript（ESM）、CSS</dd></div>
-          <div><dt>依赖</dt><dd>0（不含测试框架，测试用 node:test）</dd></div>
-          <div><dt>测试</dt><dd>57 条，全部可离线运行</dd></div>
+          <div><dt>主要技术栈</dt><dd>Rust / WASM、Python、TypeScript、Swift</dd></div>
+          <div><dt>工程原则</dt><dd>离线优先、跨语言对拍、单源可复现</dd></div>
           <div><dt>托管</dt><dd>GitHub Pages，纯静态</dd></div>
-          <div><dt>许可</dt><dd>MIT</dd></div>
+          <div><dt>许可</dt><dd>MIT（部分合规工具为 Apache-2.0）</dd></div>
           <div><dt>本站</dt><dd>无 JavaScript、无字体请求、无统计</dd></div>
         </dl>
       </div>
