@@ -705,3 +705,107 @@ code {
   color: var(--red);
   border-bottom-color: var(--red);
 }
+
+/* ----------------------------------------------------- catalog & badges */
+.subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line-2);
+  flex-wrap: wrap;
+}
+
+.subhead h3 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.2s;
+}
+
+.card:hover {
+  border-color: var(--line-2);
+}
+
+.card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card h4 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.card p {
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--ink-2);
+  flex: 1;
+}
+
+.card .card-links {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.card .card-links a {
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line-2);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.card .card-links a:hover {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+.badge-exp {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--red);
+  background: rgba(184, 56, 42, 0.09);
+  border: 1px solid rgba(184, 56, 42, 0.28);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.badge-pill {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
